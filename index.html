@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>یه سوال مهم 💌</title>
+<meta name="theme-color" content="#2b1033">
+<style>
+:root{
+  --bg1:#2b1033; --bg2:#5a1a4a; --rose:#ff5d8f; --peach:#ffb48a; --paper:#fff3f6; --ink:#3a1230;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{
+  font-family:"Vazirmatn","Vazir",Tahoma,"Segoe UI",system-ui,sans-serif;
+  background:linear-gradient(160deg,var(--bg1),var(--bg2) 60%,#7a2250);
+  color:var(--paper);overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
+}
+.hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.hearts i{
+  position:absolute;bottom:-40px;font-style:normal;opacity:.0;
+  animation:rise linear infinite;will-change:transform,opacity;
+}
+@keyframes rise{
+  0%{transform:translateY(0) rotate(0);opacity:0}
+  10%{opacity:.55}
+  100%{transform:translateY(-110vh) rotate(25deg);opacity:0}
+}
+.card{
+  position:relative;z-index:1;width:100%;max-width:420px;text-align:center;
+  background:rgba(255,243,246,.08);
+  border:1px solid rgba(255,180,138,.35);
+  border-radius:28px 28px 28px 6px;
+  padding:34px 22px 28px;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+}
+.avatar{width:132px;height:132px;border-radius:50%;object-fit:cover;display:block;margin:0 auto;
+  border:4px solid var(--rose);box-shadow:0 0 0 6px rgba(255,180,138,.25),0 10px 28px rgba(0,0,0,.4);
+  animation:beat 1.6s ease-in-out infinite}
+.emoji{font-size:64px;line-height:1;display:inline-block;animation:beat 1.2s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.12)}}
+h1{font-size:clamp(24px,7vw,32px);line-height:1.6;margin:14px 0 6px;font-weight:800}
+p{font-size:17px;line-height:1.9;margin:0 0 22px;color:#ffd9e4}
+.row{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;min-height:64px}
+button{
+  font:inherit;font-weight:700;font-size:18px;border:0;border-radius:999px;
+  padding:13px 28px;cursor:pointer;color:var(--ink);
+  transition:transform .25s cubic-bezier(.3,1.5,.5,1),background .2s;
+  touch-action:manipulation;
+}
+button:focus-visible{outline:3px solid var(--peach);outline-offset:3px}
+.yes{background:linear-gradient(135deg,var(--rose),#ff8a6b);color:#fff;box-shadow:0 6px 18px rgba(255,93,143,.45)}
+.no{background:var(--paper)}
+.pick{background:var(--paper);width:calc(50% - 6px);padding:13px 8px;font-size:16px}
+.pick:active{background:var(--peach)}
+.no.run{position:fixed;z-index:5;transition:left .18s ease-out,top .18s ease-out}
+.hint{margin:16px 0 0;font-size:14px;color:#e9a8c0;min-height:24px}
+.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+.burst{position:fixed;z-index:6;pointer-events:none;font-size:26px;animation:fly 1.6s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) scale(1.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .hearts i,.emoji,.avatar,.pop,.burst{animation:none}
+  .hearts i{opacity:.25}
+  button,.no.run{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="hearts" id="hearts" aria-hidden="true"></div>
+<main class="card" id="card" aria-live="polite"></main>
+
+<script>
+/* ====== تنظیمات ======
+   اسم‌ها رو می‌تونی همین‌جا عوض کنی یا تو لینک بذاری:
+   https://USERNAME.github.io/REPO/?to=سارا&from=علی          */
+var q = new URLSearchParams(location.search);
+var TO   = q.get('to')   || 'عزیزم';
+var FROM = q.get('from') || 'من';
+
+var card = document.getElementById('card');
+var step = 0, noRun = null, dodges = 0, noTries = 0, place = '';
+
+/* قلب‌های شناور پس‌زمینه (سبک و کم) */
+(function(){
+  var box = document.getElementById('hearts'), s = ['💗','💖','💕','✨','💘'];
+  for (var i = 0; i < 12; i++){
+    var h = document.createElement('i');
+    h.textContent = s[i % s.length];
+    h.style.left = (Math.random() * 96) + '%';
+    h.style.fontSize = (14 + Math.random() * 22) + 'px';
+    h.style.animationDuration = (9 + Math.random() * 9) + 's';
+    h.style.animationDelay = (-Math.random() * 14) + 's';
+    box.appendChild(h);
+  }
+})();
+
+function el(tag, cls, text){
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text) e.textContent = text;
+  return e;
+}
+function btn(text, cls, fn){
+  var b = el('button', cls, text);
+  b.type = 'button';
+  b.addEventListener('click', fn);
+  return b;
+}
+function screen(emoji, title, sub){
+  card.textContent = '';
+  card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');
+  if (emoji === 'PHOTO'){
+    var im = el('img', 'avatar'); im.src = 'photo.jpg'; im.alt = FROM; im.width = 132; im.height = 132;
+    card.appendChild(im);
+  } else card.appendChild(el('div', 'emoji', emoji));
+  card.appendChild(el('h1', '', title));
+  if (sub) card.appendChild(el('p', '', sub));
+  var row = el('div', 'row'); card.appendChild(row);
+  return row;
+}
+function next(){ step++; render(); }
+
+function burst(x, y){
+  var s = ['💖','💗','🎉','✨','💘','🥰'];
+  for (var i = 0; i < 14; i++){
+    var b = el('span', 'burst', s[i % s.length]);
+    b.style.left = x + 'px'; b.style.top = y + 'px';
+    var a = Math.random() * 6.28, d = 90 + Math.random() * 150;
+    b.style.setProperty('--x', Math.cos(a) * d + 'px');
+    b.style.setProperty('--y', Math.sin(a) * d + 'px');
+    document.body.appendChild(b);
+    setTimeout(function(n){ n.remove(); }, 1700, b);
+  }
+}
+
+/* دکمه‌ی «نه» که فرار می‌کنه */
+function runAway(b){
+  b.classList.add('run');
+  var w = b.offsetWidth, h = b.offsetHeight;
+  var maxX = window.innerWidth - w - 12, maxY = window.innerHeight - h - 12;
+  b.style.left = Math.max(12, Math.random() * maxX) + 'px';
+  b.style.top  = Math.max(12, Math.random() * maxY) + 'px';
+}
+
+var noWords = ['نه','مطمئنی؟ 🥺','دوباره فکر کن...','دلم شکست 💔','به خدا ناراحت می‌شم','این دکمه خرابه، آره رو بزن','😭😭😭'];
+
+function render(){
+  var row, hint;
+
+  if (step === 0){
+    row = screen('PHOTO', 'سلام ' + TO, 'یه سوال خیلی خیلی مهم دارم ازت. آماده‌ای؟');
+    row.appendChild(btn('آماده‌ام 😳', 'yes', next));
+    return;
+  }
+
+  if (step === 1){
+    dodges = 0;
+    row = screen('🥹', 'منو دوست داری؟', 'فقط یه جواب درست وجود داره ها 😏');
+    row.appendChild(btn('آره 💖', 'yes', function(e){ burst(e.clientX, e.clientY); setTimeout(next, 600); }));
+    var gaveUp = false;
+    var no = btn('نه', 'no', function(e){
+      if (gaveUp){ burst(e.clientX, e.clientY); setTimeout(next, 600); return; }
+      onDodge(no);
+    });
+    function onDodge(b){
+      if (gaveUp) return;
+      dodges++;
+      if (dodges > 7){            /* بعد از چند بار تسلیم می‌شه */
+        gaveUp = true;
+        b.classList.remove('run');
+        b.style.left = b.style.top = '';
+        b.textContent = 'باشه آره 😅';
+        b.className = 'yes';
+        return;
+      }
+      runAway(b);
+      if (dodges === 3) b.textContent = 'نمی‌تونی بزنی 😜';
+    }
+    ['pointerenter','touchstart'].forEach(function(ev){
+      no.addEventListener(ev, function(e){ if (!gaveUp) { e.preventDefault(); onDodge(no); } }, {passive:false});
+    });
+    row.appendChild(no);
+    card.appendChild(el('p', 'hint', 'دکمه‌ی نه رو بگیر اگه می‌تونی!'));
+    return;
+  }
+
+  if (step === 2){
+    noTries = 0;
+    row = screen('🥰', 'با من میای بیرون؟', 'قول می‌دم خوش بگذره. (و پولشو من می‌دم... شاید 😅)');
+    var yes = btn('آره بریم 🎉', 'yes', function(e){ burst(e.clientX, e.clientY); setTimeout(next, 700); });
+    var no2 = btn('نه', 'no', function(){
+      noTries++;
+      no2.textContent = noWords[Math.min(noTries, noWords.length - 1)];
+      yes.style.transform = 'scale(' + (1 + noTries * 0.18) + ')';
+      no2.style.transform = 'scale(' + Math.max(0.5, 1 - noTries * 0.09) + ')';
+      yes.style.marginInline = (noTries * 10) + 'px';
+      if (noTries >= noWords.length){ no2.style.display = 'none'; }
+    });
+    row.appendChild(yes); row.appendChild(no2);
+    return;
+  }
+
+  if (step === 3){
+    row = screen('🗺️', 'کجا بریم؟', 'انتخاب با شماست خانم/آقا');
+    row.style.gap = '12px';
+    [['☕ کافه','کافه'],['🌳 پارک','پارک'],['🎬 سینما','سینما'],['🍕 رستوران','رستوران'],['😍 هرجا تو بگی','هرجایی که تو بگی']].forEach(function(p){
+      row.appendChild(btn(p[0], 'pick', function(e){ place = p[1]; burst(e.clientX, e.clientY); setTimeout(next, 600); }));
+    });
+    return;
+  }
+
+  row = screen('PHOTO', 'می‌دونستم! 💖', 'پس قرارمون ' + place + '. ' + FROM + ' از الان داره لحظه‌شماری می‌کنه 🥰');
+  row.appendChild(btn('دوباره از اول 🔁', 'pick', function(){ step = 0; render(); }));
+  var r = card.getBoundingClientRect();
+  burst(r.left + r.width / 2, r.top + 40);
+  setTimeout(function(){ burst(r.left + r.width * .25, r.top + 90); }, 300);
+  setTimeout(function(){ burst(r.left + r.width * .75, r.top + 90); }, 600);
+}
+
+render();
+</script>
+</body>
+</html>
